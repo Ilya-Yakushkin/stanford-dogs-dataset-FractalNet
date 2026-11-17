@@ -1,0 +1,2 @@
+# stanford-dogs-dataset-FractalNet
+
