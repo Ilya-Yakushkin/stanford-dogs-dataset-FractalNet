@@ -1,0 +1,32 @@
+{
+  "transfer_adam": {
+    "loss": 3.968966448011734,
+    "accuracy": 0.10332464146023468,
+    "images": 3068,
+    "seconds": 0.28240269999878365,
+    "precision_macro": 0.12112706302044292,
+    "recall_macro": 0.09662236021831631,
+    "best_epoch": 15,
+    "best_val_accuracy": 0.09908735332464146
+  },
+  "transfer_adasmoothdelta": {
+    "loss": 4.36091305410691,
+    "accuracy": 0.050195567144719684,
+    "images": 3068,
+    "seconds": 0.25348400000075344,
+    "precision_macro": 0.03130265404470265,
+    "recall_macro": 0.04383838372305036,
+    "best_epoch": 12,
+    "best_val_accuracy": 0.05443285528031291
+  },
+  "scratch_adam": {
+    "loss": 4.7369825619295955,
+    "accuracy": 0.01694915254237288,
+    "images": 3068,
+    "seconds": 0.25772739999956684,
+    "precision_macro": 0.0008278266216317812,
+    "recall_macro": 0.016113759701450667,
+    "best_epoch": 12,
+    "best_val_accuracy": 0.02151238591916558
+  }
+}

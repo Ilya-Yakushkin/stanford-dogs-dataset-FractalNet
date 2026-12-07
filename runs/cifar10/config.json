@@ -1,0 +1,67 @@
+{
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.15.2",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "device": "NVIDIA GeForce RTX 5060 Ti",
+    "precision": "BF16 AMP"
+  },
+  "seed": 42,
+  "batch_size": 128,
+  "epochs": 16,
+  "input_size": 32,
+  "classes": [
+    "airplane",
+    "automobile",
+    "bird",
+    "cat",
+    "deer",
+    "dog",
+    "frog",
+    "horse",
+    "ship",
+    "truck"
+  ],
+  "channels": [
+    32,
+    48,
+    64,
+    96,
+    128
+  ],
+  "columns": 3,
+  "dropout": [
+    0.0,
+    0.1,
+    0.2,
+    0.3,
+    0.4
+  ],
+  "global_drop_probability": 0.5,
+  "local_drop_probability": 0.15,
+  "normalization": {
+    "mean": [
+      0.4918399328533497,
+      0.48254119119349126,
+      0.4468195834184368
+    ],
+    "std": [
+      0.24705073072444497,
+      0.24354212224404978,
+      0.26169221307809903
+    ]
+  },
+  "loss": "CrossEntropyLoss",
+  "scheduler": "CosineAnnealingLR",
+  "learning_rates": {
+    "Adam": 0.001
+  },
+  "checkpoint_selection": "max validation accuracy, earliest on ties",
+  "parameters": 1819978,
+  "split_counts": {
+    "train": 45000,
+    "val": 5000,
+    "test": 10000
+  }
+}
