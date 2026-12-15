@@ -1,4 +1,4 @@
-"""Подготовка разбиения, предобучение и три эксперимента на Stanford Dogs."""
+"""Подготовка данных, обучение FractalNet и примеры классификации Stanford Dogs."""
 
 import argparse
 import hashlib
@@ -268,6 +268,46 @@ def dog_experiments(args, device, amp):
     write_json(folder / "summary.json", results)
 
 
+def dog_examples(args, device, amp):
+    from report import classification_examples
+
+    manifest = json.loads(args.splits.read_text(encoding="utf-8"))
+    classes = manifest["classes"]
+    rows = manifest["splits"]["test"]
+    if not rows:
+        raise ValueError("Тестовая выборка Stanford Dogs пуста")
+    checkpoint = torch.load(args.checkpoint, weights_only=True, map_location="cpu")
+    if checkpoint["classes"] != classes:
+        raise ValueError("Порядок пород в чекпоинте не совпадает с файлом разбиения")
+
+    model = new_model(len(classes), device)
+    model.load_state_dict(checkpoint["model_state_dict"])
+    model.eval()
+    normalization = checkpoint["normalization"]
+    batches = Batches(load_dogs(args.archive, manifest, "test", DOG_SIZE), args.batch_size,
+                      device, normalization["mean"], normalization["std"])
+
+    correct, incorrect = [], []
+    # Без аугментации Batches сохраняет порядок записей из разбиения.
+    test_rows = iter(rows)
+    with torch.inference_mode(), torch.autocast(device.type, dtype=torch.bfloat16, enabled=amp):
+        for images, _ in batches.iterate(SEED):
+            for index in model(images).argmax(1).tolist():
+                row = next(test_rows)
+                breed = classes[index]
+                group = correct if row["breed"] == breed else incorrect
+                if len(group) < args.count:
+                    group.append((row["image"], row["breed"], breed))
+            if len(correct) == len(incorrect) == args.count:
+                break
+
+    training = "дообучение" if checkpoint["pretrained"] else "обучение с нуля"
+    title = f"FractalNet на Stanford Dogs · {training} + {checkpoint['optimizer']}"
+    output = args.output or args.checkpoint.with_name("examples.png")
+    classification_examples(args.archive, (correct, incorrect), output, title)
+    print(f"{output} | верных примеров: {len(correct)} | ошибок: {len(incorrect)}", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -281,6 +321,15 @@ def main():
     dogs.add_argument("--splits", type=Path, default=PROJECT / "runs" / "dogs_splits.json")
     dogs.add_argument("--pretrained", type=Path, default=PROJECT / "runs" / "cifar10" / "best.pt")
     dogs.add_argument("--pilot-epochs", type=int, default=2)
+    examples = commands.add_parser("examples", help="сохранить коллаж предсказаний на тестовых фото")
+    examples.add_argument("--archive", type=Path, default=PROJECT.parent / "archive")
+    examples.add_argument("--splits", type=Path, default=PROJECT / "runs" / "dogs_splits.json")
+    examples.add_argument("--checkpoint", type=Path,
+                          default=PROJECT / "runs" / "dogs" / "transfer_adam" / "best.pt")
+    examples.add_argument("--output", type=Path, help="PNG; по умолчанию examples.png рядом с весами")
+    examples.add_argument("--count", type=int, default=5, help="число примеров в каждом ряду")
+    examples.add_argument("--batch-size", type=int, default=128)
+    examples.add_argument("--device", choices=("cuda", "cpu"), default="cpu")
     for command, output, epochs in ((cifar, "cifar10", 16), (dogs, "dogs", 16)):
         command.add_argument("--output", type=Path, default=PROJECT / "runs" / output)
         command.add_argument("--epochs", type=int, default=epochs)
@@ -290,17 +339,24 @@ def main():
     if args.command == "prepare":
         prepare_dogs(args.archive.resolve(), args.splits, SEED)
         return
-    if min(args.epochs, args.batch_size, getattr(args, "pilot_epochs", 1)) < 1:
-        parser.error("Число эпох и размер батча должны быть положительными")
-    if args.output.exists() and any(args.output.iterdir()):
-        parser.error("Каталог результатов занят, укажите другой --output")
+    if args.command == "examples":
+        if min(args.count, args.batch_size) < 1:
+            examples.error("Число примеров и размер батча должны быть положительными")
+        for path in (args.splits, args.checkpoint):
+            if not path.is_file():
+                examples.error(f"Не найден файл {path}")
+    else:
+        if min(args.epochs, args.batch_size, getattr(args, "pilot_epochs", 1)) < 1:
+            parser.error("Число эпох и размер батча должны быть положительными")
+        if args.output.exists() and any(args.output.iterdir()):
+            parser.error("Каталог результатов занят, укажите другой --output")
     if args.device == "cuda" and not torch.cuda.is_available():
         parser.error("CUDA недоступна. Проверьте драйвер и сборку PyTorch или укажите --device cpu")
     device = torch.device(args.device)
     amp = device.type == "cuda" and torch.cuda.is_bf16_supported()
     print(platform_info(device, amp), flush=True)
-    run = cifar_experiment if args.command == "pretrain" else dog_experiments
-    run(args, device, amp)
+    runs = {"pretrain": cifar_experiment, "dogs": dog_experiments, "examples": dog_examples}
+    runs[args.command](args, device, amp)
 
 
 if __name__ == "__main__":

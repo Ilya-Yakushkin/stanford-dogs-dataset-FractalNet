@@ -5,6 +5,7 @@ import csv
 import json
 import os
 from pathlib import Path
+from textwrap import fill
 
 os.environ.setdefault("MPLCONFIGDIR", str(Path(__file__).parent / "data" / "mpl-cache"))
 import matplotlib
@@ -12,6 +13,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from PIL import Image, ImageOps
 
 PROJECT = Path(__file__).resolve().parent
 EXPERIMENTS = {
@@ -69,6 +71,34 @@ def confusion_artifacts(classes, result, folder, title):
     figure.colorbar(heatmap, ax=axis, label="% изображений истинного класса")
     figure.savefig(folder / "confusion.png", dpi=165)
     plt.close(figure)
+
+
+def classification_examples(root, examples, file, title):
+    columns = max(1, *map(len, examples))
+    figure, grid = plt.subplots(2, columns, squeeze=False, layout="constrained",
+                                figsize=(max(8, 3.0 * columns), 6.5))
+    figure.suptitle(title, fontweight="bold")
+    try:
+        for axes, samples, status, color in zip(
+            grid, examples, ("Верно", "Ошибка"), ("#24643d", "#a42c2c")
+        ):
+            for axis in axes:
+                axis.set_axis_off()
+            if not samples:
+                axes[0].text(0.5, 0.5, f"{status}\nНет примеров", ha="center", va="center")
+            for axis, (path, actual, predicted) in zip(axes, samples):
+                with Image.open(root / path) as source:
+                    image = ImageOps.exif_transpose(source).convert("RGB")
+                    image.thumbnail((640, 640), Image.Resampling.LANCZOS)
+                    axis.imshow(image)
+                actual = actual.split("-", 1)[-1].replace("_", " ")
+                predicted = predicted.split("-", 1)[-1].replace("_", " ")
+                axis.set_title(status + "\n" + fill(f"Истинная: {actual}", 35) + "\n"
+                               + fill(f"Предсказано: {predicted}", 35), fontsize=9, color=color)
+        file.parent.mkdir(parents=True, exist_ok=True)
+        figure.savefig(file, dpi=165)
+    finally:
+        plt.close(figure)
 
 
 def make_summary(output, cifar, dogs, manifest, relative):
