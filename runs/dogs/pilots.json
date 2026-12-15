@@ -2,25 +2,25 @@
   "Adam": [
     {
       "lr": 0.0003,
-      "best_val_accuracy": 0.016623207301173403,
+      "best_val_accuracy": 0.024771838331160364,
       "epoch": 2
     },
     {
       "lr": 0.001,
-      "best_val_accuracy": 0.024445893089960886,
+      "best_val_accuracy": 0.0469361147327249,
       "epoch": 2
     }
   ],
   "AdaSmoothDelta": [
     {
       "lr": 0.1,
-      "best_val_accuracy": 0.010430247718383311,
-      "epoch": 1
+      "best_val_accuracy": 0.019230769230769232,
+      "epoch": 2
     },
     {
       "lr": 0.5,
-      "best_val_accuracy": 0.016623207301173403,
-      "epoch": 1
+      "best_val_accuracy": 0.030964797913950456,
+      "epoch": 2
     }
   ]
 }

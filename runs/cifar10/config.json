@@ -9,7 +9,7 @@
   },
   "seed": 42,
   "batch_size": 128,
-  "epochs": 16,
+  "epochs": 48,
   "input_size": 32,
   "classes": [
     "airplane",

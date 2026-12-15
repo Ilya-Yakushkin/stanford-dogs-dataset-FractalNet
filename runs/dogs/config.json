@@ -9,7 +9,7 @@
   },
   "seed": 42,
   "batch_size": 128,
-  "epochs": 16,
+  "epochs": 48,
   "input_size": 64,
   "classes": [
     "n02085620-Chihuahua",
@@ -182,8 +182,8 @@
     "test": 3068
   },
   "split_sha256": "2b6bbeb027e11a0f0bbd1a7d5571a45061ebcd8911780592c05413af803387a0",
-  "pretrained_epoch": 15,
-  "pretrained_sha256": "f5abd3cd0a3cc6f1f1ddcb223e861c2b7b634fb97315afe945a6c6ef2996cac0",
+  "pretrained_epoch": 45,
+  "pretrained_sha256": "c76365c54416ad9b25423d5480d2a31d0a83b4a3497cf4532fd66d2c443ed5ca",
   "parameters": 1834168,
   "selected_lr": {
     "Adam": 0.001,

@@ -330,7 +330,7 @@ def main():
     examples.add_argument("--count", type=int, default=5, help="число примеров в каждом ряду")
     examples.add_argument("--batch-size", type=int, default=128)
     examples.add_argument("--device", choices=("cuda", "cpu"), default="cpu")
-    for command, output, epochs in ((cifar, "cifar10", 16), (dogs, "dogs", 16)):
+    for command, output, epochs in ((cifar, "cifar10", 48), (dogs, "dogs", 48)):
         command.add_argument("--output", type=Path, default=PROJECT / "runs" / output)
         command.add_argument("--epochs", type=int, default=epochs)
         command.add_argument("--batch-size", type=int, default=128)
